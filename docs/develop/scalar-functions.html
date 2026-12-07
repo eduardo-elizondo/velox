@@ -574,6 +574,8 @@ For example, to specify rand signature with a constant seed argument:</p>
 <div class="highlight-c++ notranslate"><div class="highlight"><pre><span></span><span class="n">registerFunction</span><span class="o">&lt;</span><span class="n">RandFunction</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="p">,</span><span class="w"> </span><span class="n">Constant</span><span class="o">&lt;</span><span class="kt">int32_t</span><span class="o">&gt;&gt;</span><span class="p">({</span><span class="s">"rand"</span><span class="p">});</span>
 </pre></div>
 </div>
+<p>The expression compiler rejects calls that pass a non-constant value for such
+an argument, so the function does not need to check it.</p>
 </section>
 <section id="variadic-arguments">
 <h3>Variadic Arguments<a class="headerlink" href="#variadic-arguments" title="Link to this heading">¶</a></h3>
@@ -975,6 +977,10 @@ once and reuse it for all the batches of data.</p>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">VectorFunctionArg</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">inputArgs</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
 </pre></div>
 </div>
+<p>A signature can require an argument to be constant by declaring it with
+constantArgumentType() instead of argumentType(). The expression compiler
+rejects calls that pass a non-constant value for such an argument before it
+calls the factory, so the factory always receives the constant value.</p>
 </section>
 <section id="function-signature">
 <span id="id3"></span><h3>Function signature<a class="headerlink" href="#function-signature" title="Link to this heading">¶</a></h3>

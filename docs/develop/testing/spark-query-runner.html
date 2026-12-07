@@ -47,7 +47,7 @@
 <p>The Spark Query Runner is a tool designed to facilitate the testing of Velox.
 It helps ensure the correctness of Velox’s computing against Spark and
 provides a method for identifying potential issues in Velox’s implementation.
-Spark Query Runner is designed to run against Spark-3.5.1.</p>
+Spark Query Runner is designed to run against Spark-4.3.0.</p>
 </section>
 <section id="how-it-works">
 <h2>How It Works<a class="headerlink" href="#how-it-works" title="Link to this heading">¶</a></h2>
@@ -67,8 +67,12 @@ the results back to Velox. The steps for this process are as follows:</p>
 <ol class="arabic simple">
 <li><p>Provide the Spark SQL query to be executed. The query could be generated from Velox
 plan node or manually written.</p></li>
+<li><p>Set ANSI mode and the session timezone in the Spark session through gRPC API <cite>Config</cite>.
+They are taken from the Velox query configs <code class="docutils literal notranslate"><span class="pre">spark.ansi_enabled</span></code> and
+<code class="docutils literal notranslate"><span class="pre">session_timezone</span></code> (UTC if not set, as in Velox), so that Spark runs the query
+with the same settings as Velox.</p></li>
 <li><p>Create a protobuf message <cite>ExecutePlanRequest</cite> from the SQL query. The protocols
-used by Spark Connect are defined in <a class="reference external" href="https://github.com/apache/spark/tree/v3.5.1/connector/connect/common/src/main/protobuf/spark/connect">Apache Spark</a>.</p></li>
+used by Spark Connect are defined in <a class="reference external" href="https://github.com/apache/spark/tree/v4.3.0/sql/connect/common/src/main/protobuf/spark/connect">Apache Spark</a>.</p></li>
 <li><p>Submit the message to SparkConnectService through gRPC API <cite>ExecutePlan</cite>.</p></li>
 <li><p>Fetch Spark’s results from execution response. Results are in Arrow IPC stream format,
 and can be read as Arrow RecordBatch by <cite>arrow::ipc::RecordBatchReader</cite>.</p></li>
@@ -78,13 +82,16 @@ and can be read as Arrow RecordBatch by <cite>arrow::ipc::RecordBatchReader</cit
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
 <p>To use the Spark Query Runner, you will need to deploy an executable Spark and start the
-Spark Connect server with below command.</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"$SPARK_HOME"</span><span class="o">/</span><span class="n">sbin</span><span class="o">/</span><span class="n">start</span><span class="o">-</span><span class="n">connect</span><span class="o">-</span><span class="n">server</span><span class="o">.</span><span class="n">sh</span> <span class="o">--</span><span class="n">jars</span> <span class="s2">"$JAR_PATH"</span><span class="o">/</span><span class="n">spark</span><span class="o">-</span><span class="n">connect_2</span><span class="mf">.12</span><span class="o">-</span><span class="mf">3.5.1</span><span class="o">.</span><span class="n">jar</span>
+Spark Connect server with below command. Since Spark 4.0, the Spark Connect server is
+bundled in the Spark distribution, so no extra jar is needed.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">"$SPARK_HOME"</span><span class="o">/</span><span class="n">sbin</span><span class="o">/</span><span class="n">start</span><span class="o">-</span><span class="n">connect</span><span class="o">-</span><span class="n">server</span><span class="o">.</span><span class="n">sh</span>
 </pre></div>
 </div>
-<p>The jar of Spark Connect could be downloaded from <a class="reference external" href="https://repo1.maven.org/maven2/org/apache/spark/spark-connect_2.12/3.5.1/">maven repository</a>.
-If Spark Connect server is started successfully, you can see log as below. The server will
-be started at <cite>localhost:15002</cite>.</p>
+<p>Spark should be configured with the settings in
+<code class="docutils literal notranslate"><span class="pre">scripts/ci/spark/conf/spark-defaults.conf.example</span></code>. ANSI mode and the session
+timezone need not be configured, as the Spark Query Runner sets them before each query.
+If Spark Connect server is started successfully, you can see log as below. The server
+will be started at <cite>localhost:15002</cite>.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">INFO</span> <span class="n">SparkConnectServer</span><span class="p">:</span> <span class="n">Spark</span> <span class="n">Connect</span> <span class="n">server</span> <span class="n">started</span> <span class="n">at</span><span class="p">:</span> <span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="p">:</span><span class="mi">0</span><span class="o">%</span><span class="mi">0</span><span class="p">:</span><span class="mi">15002</span>
 </pre></div>
 </div>

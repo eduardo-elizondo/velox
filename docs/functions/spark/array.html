@@ -130,7 +130,7 @@ NULL values nested in elements of complex types are compared as values, i.e. NUL
 <code class="docutils literal notranslate"><span class="pre">pos</span></code> is NULL. Array indices are 1-based and exception is thrown when <code class="docutils literal notranslate"><span class="pre">pos</span></code> is 0. The maximum
 negative index is -1. When <code class="docutils literal notranslate"><span class="pre">legacyNegativeIndex</span></code> is true, -1 points to the last but one position.
 Otherwise, -1 points to the last position. Index above array size appends the array or prepends the
-array if index is negative, with ‘null’ elements.</p>
+array if index is negative, with ‘null’ elements. <code class="docutils literal notranslate"><span class="pre">legacyNegativeIndex</span></code> must be constant.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">SELECT</span> <span class="n">array_insert</span><span class="p">(</span><span class="n">NULL</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">false</span><span class="p">);</span> <span class="o">--</span> <span class="n">NULL</span>
 <span class="n">SELECT</span> <span class="n">array_insert</span><span class="p">(</span><span class="n">NULL</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">true</span><span class="p">);</span> <span class="o">--</span> <span class="n">NULL</span>
 <span class="n">SELECT</span> <span class="n">array_insert</span><span class="p">(</span><span class="n">array</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">NULL</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">false</span><span class="p">);</span> <span class="o">--</span> <span class="n">NULL</span>
@@ -423,7 +423,7 @@ corresponds to <a class="reference internal" href="#get" title="get"><code class
 <span class="sig-name descname"><span class="pre">in</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">array(E)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">boolean</span></span></span><a class="headerlink" href="#in" title="Link to this definition">¶</a></dt>
 <dd><p>Returns true if value matches at least one of the elements of the array.
 Supports BOOLEAN, REAL, DOUBLE, BIGINT, VARCHAR, TIMESTAMP, TIMESTAMP_UTC, DATE,
-DECIMAL input types.</p>
+DECIMAL input types. The array must be constant.</p>
 </dd></dl>
 
 <dl class="spark function">
